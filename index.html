@@ -3,11 +3,46 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Redirecting...</title>
-    <script>
-        window.location.href = "https://www.google.com/maps";
-    </script>
+    <title>Review Automation</title>
 </head>
 <body>
+    <script>
+        const TARGET_URL = "https://www.google.com/maps";
+        const STAR_CONTAINER_SELECTOR = '#kCvOeb > div.O51MUd > div.C1FYvf > div.NUTApc.CbHt0b > div.RAKQ3e.robzGe';
+        const REVIEW_TEXTBOX_SELECTOR = 'textarea';
+
+        function selectFifthStar() {
+            const container = document.querySelector(STAR_CONTAINER_SELECTOR);
+            if (!container) return false;
+            const stars = container.querySelectorAll('div[data-rating="5"]');
+            if (stars.length === 0) return false;
+            const star = stars[stars.length - 1];
+            star.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+            star.click();
+            return true;
+        }
+
+        function fillReviewText() {
+            const textBox = document.querySelector(REVIEW_TEXTBOX_SELECTOR);
+            if (!textBox) return false;
+            textBox.value = "Your automated review text here";
+            textBox.dispatchEvent(new Event('input', { bubbles: true }));
+            textBox.dispatchEvent(new Event('change', { bubbles: true }));
+            return true;
+        }
+
+        window.addEventListener('load', () => {
+            const timer = setInterval(() => {
+                const starDone = selectFifthStar();
+                const textDone = fillReviewText();
+                if (starDone && textDone) {
+                    clearInterval(timer);
+                    console.log("Pre-fill complete. Submit is intentionally manual.");
+                }
+            }, 500);
+
+            setTimeout(() => clearInterval(timer), 10000);
+        });
+    </script>
 </body>
 </html>
